@@ -107,6 +107,8 @@
                         } else err('Missing "in" in for-loop');
                     }
                     const [t1, t2] = tokens[1].split(',');
+                    throwIfKeyword(t1);
+                    throwIfKeyword(t2);
                     const loopValuesExpr = getExpression(tokens, 3);
                     let statements;
                     [statements, end] = getInnerStatements(template, end);
@@ -213,9 +215,11 @@
                 } else if (first === 'end') {
                     return [null, end]; // Return null for {{end}}
                 } else if (first === 'else') {
-                    err('Unexpected else token');
+                    err('Unexpected "else" token');
                 } else if (first === 'set') {
+                    if (tokens.length == 1) err('variable name expected for "set" statement');
                     const varName = tokens[1];
+                    throwIfKeyword(varName);
                     const expr = getExpression(tokens, 2);
                     const statement = (writer, context) => context.s(varName, expr(context));
                     return [statement, end];
@@ -430,6 +434,16 @@
         };
         const err = (msg) => {
             throw new Error(msg);
+        };
+        const throwIfKeyword = (varName) => {
+            if (
+                varName == 'for' ||
+                varName == 'if' ||
+                varName == 'else' ||
+                varName == 'set' ||
+                varName == 'end'
+            )
+                err(`'${varName}' cannot be used as a variable name because it's a keyword`);
         };
         return { compile, registerHelper, registerPartial };
     })();

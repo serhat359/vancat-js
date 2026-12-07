@@ -213,6 +213,8 @@ var badCompileTests = [
     "{{'hello}}",
     "{{hello'}}",
     '{{hello"}}',
+    '{{set set 1}}',
+    '{{for for in arr}}{{end}}',
 ];
 
 for (let k of badCompileTests) {
